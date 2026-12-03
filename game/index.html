@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Colony</title>
+<style>
+  :root {
+    --ink: #f3ead8;
+    --ink-dim: #c9bda3;
+    --panel: #2b2118;
+    --panel-2: #372b1f;
+    --panel-edge: #57432c;
+    --accent: #e8a33d;
+    --accent-2: #7fb069;
+    --danger: #d95d39;
+    --bar-bg: #1c150f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: #17110b;
+    color: var(--ink);
+    font-family: "Segoe UI", "Trebuchet MS", Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    user-select: none;
+  }
+  #topbar {
+    width: 1280px;
+    max-width: 100vw;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 14px;
+    background: linear-gradient(#3a2c1d, #2b2118);
+    border-bottom: 2px solid var(--panel-edge);
+  }
+  #topbar .title {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-shadow: 0 2px 0 #00000066;
+    white-space: nowrap;
+  }
+  .res {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bar-bg);
+    border: 1px solid var(--panel-edge);
+    border-radius: 8px;
+    padding: 4px 10px 4px 6px;
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 86px;
+  }
+  .res .dot { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .res small { color: var(--ink-dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+  #clockbox {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  #clockbox .season { color: var(--accent-2); }
+  #clockbox .phase { color: var(--ink-dim); font-size: 12px; font-weight: 600; }
+  .speedbtns { display: flex; gap: 4px; }
+  .speedbtns button {
+    width: 34px; height: 30px;
+    background: var(--panel-2);
+    color: var(--ink);
+    border: 1px solid var(--panel-edge);
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .speedbtns button.active { background: var(--accent); color: #241a0e; font-weight: 800; }
+  #stage {
+    width: 1280px;
+    max-width: 100vw;
+    display: flex;
+    gap: 0;
+    flex: 1;
+    min-height: 0;
+  }
+  #mapwrap {
+    position: relative;
+    background: #101408;
+    padding: 10px 0 0 12px;
+  }
+  canvas#map {
+    display: block;
+    border: 2px solid var(--panel-edge);
+    border-radius: 6px;
+    background: #5d7d3a;
+    cursor: crosshair;
+  }
+  #side {
+    width: 330px;
+    flex: none;
+    background: var(--panel);
+    border-left: 2px solid var(--panel-edge);
+    padding: 10px 12px;
+    overflow-y: auto;
+  }
+  #side h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin: 6px 0 8px;
+  }
+  #buildgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .buildbtn {
+    background: var(--panel-2);
+    border: 1px solid var(--panel-edge);
+    border-radius: 8px;
+    color: var(--ink);
+    padding: 7px 8px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .buildbtn:hover { border-color: var(--accent); }
+  .buildbtn.active { background: var(--accent); color: #241a0e; }
+  .buildbtn .bname { font-size: 14px; font-weight: 800; display: block; }
+  .buildbtn .bcost { font-size: 11px; color: inherit; opacity: .75; display: block; margin-top: 2px; }
+  .buildbtn .bkey {
+    float: right;
+    font-size: 10px;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    padding: 0 3px;
+    opacity: .6;
+  }
+  #toolhint {
+    font-size: 12px;
+    color: var(--ink-dim);
+    min-height: 30px;
+    margin-top: 8px;
+    line-height: 1.35;
+  }
+  .colonist {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--panel-edge);
+    border-radius: 8px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+  .colonist.selected { border-color: var(--accent); }
+  .colonist .swatch { width: 16px; height: 16px; border-radius: 50%; flex: none; border: 2px solid #00000055; }
+  .colonist .cname { font-weight: 800; font-size: 14px; }
+  .colonist .cjob { font-size: 11px; color: var(--ink-dim); }
+  .colonist .meters { margin-left: auto; width: 74px; flex: none; }
+  .meter { height: 6px; background: var(--bar-bg); border-radius: 3px; margin-top: 3px; overflow: hidden; }
+  .meter > div { height: 100%; }
+  .meter.food > div { background: #e8a33d; }
+  .meter.rest > div { background: #6aa9e8; }
+  #selinfo {
+    font-size: 12.5px;
+    line-height: 1.5;
+    background: var(--panel-2);
+    border: 1px solid var(--panel-edge);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-height: 54px;
+  }
+  #logbar {
+    width: 1280px;
+    max-width: 100vw;
+    height: 92px;
+    background: var(--panel);
+    border-top: 2px solid var(--panel-edge);
+    padding: 6px 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow: hidden;
+  }
+  #logbar .logline { color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #logbar .logline b { color: var(--ink); }
+  #help {
+    font-size: 11.5px;
+    color: var(--ink-dim);
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+  kbd {
+    background: var(--bar-bg);
+    border: 1px solid var(--panel-edge);
+    border-radius: 3px;
+    padding: 0 4px;
+    font-family: inherit;
+    font-size: 10.5px;
+  }
+</style>
+</head>
+<body>
+  <div id="topbar">
+    <div class="title">EMBERFALL COLONY</div>
+    <div class="res"><span class="dot" style="background:#b07a3f"></span><small>Wood</small><span id="res-wood">0</span></div>
+    <div class="res"><span class="dot" style="background:#9aa3a8"></span><small>Stone</small><span id="res-stone">0</span></div>
+    <div class="res"><span class="dot" style="background:#7fb069"></span><small>Food</small><span id="res-food">0</span></div>
+    <div class="res"><span class="dot" style="background:#e8a33d"></span><small>Pop</small><span id="res-pop">0</span></div>
+    <div id="clockbox">
+      <span id="clock-day">Day 1</span>
+      <span class="season" id="clock-season">Spring</span>
+      <span class="phase" id="clock-phase">Morning</span>
+      <div class="speedbtns">
+        <button id="spd-0" title="Pause (Space)">| |</button>
+        <button id="spd-1" title="Normal speed (1)">&#9654;</button>
+        <button id="spd-2" title="Fast (2)">&#9654;&#9654;</button>
+        <button id="spd-3" title="Very fast (3)">&#9654;&#9654;&#9654;</button>
+      </div>
+    </div>
+  </div>
+  <div id="stage">
+    <div id="mapwrap">
+      <canvas id="map" width="920" height="600"></canvas>
+      <div id="help">
+        Click a tree or rock to mark it for work. Pick a build tool, then click or drag on the map.
+        <kbd>Space</kbd> pause &middot; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> speed &middot; <kbd>Esc</kbd> cancel tool &middot; right-click cancels too.
+      </div>
+    </div>
+    <div id="side">
+      <h2>Build &amp; Orders</h2>
+      <div id="buildgrid"></div>
+      <div id="toolhint">Select tool: click a colonist to inspect, click a tree or rock to mark it for chopping or mining.</div>
+      <h2>Colonists</h2>
+      <div id="colonists"></div>
+      <h2>Selected</h2>
+      <div id="selinfo">Nothing selected. Click a colonist, a tree, a rock or a building.</div>
+    </div>
+  </div>
+  <div id="logbar"></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
