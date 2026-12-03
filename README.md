@@ -32,6 +32,9 @@ night, and wander to the campfire when idle. A new wanderer joins every few
 days while the stores hold food. The day counter and season sit in the top
 bar next to the wood, stone and food counts.
 
+Tip: sow the farm plots early in spring and keep the stockpile stocked —
+harvests stop in winter, and a hungry colony stops working.
+
 ## Layout
 
 - `game/` — the playable game (`index.html` plus ES modules under `src/`,
